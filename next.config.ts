@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
   },
   cacheComponents: true,
+  images: {
+    remotePatterns: [new URL("https://image.tmdb.org/t/p/**")],
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

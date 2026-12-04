@@ -1,0 +1,334 @@
+/* ---------- The study: a real wooden desk seen from above ---------- */
+.study {
+  --ink: #1e1b17;
+  --graphite: #45433f;
+  --paper: #f7f3e8;
+  min-height: 100dvh;
+  background: #24170e url("/essays/desk.jpg") 0 0 / 1400px repeat;
+  color: var(--ink);
+  font-family: var(--font-type), "Courier New", monospace;
+}
+/* one warm desk lamp from the top left, the room falling off into the dark at the edges */
+.study::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 60% at 18% 0%, rgba(255, 210, 140, 0.16), transparent 70%),
+    radial-gradient(ellipse 120% 90% at 40% 30%, transparent 45%, rgba(8, 4, 2, 0.62));
+}
+.study .hall-back {
+  color: #eadbc2;
+}
+
+.desk {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden; /* objects can hang off the edge of the desk */
+  animation: study-arrive 0.45s ease-out both;
+}
+.desk-surface {
+  position: relative;
+}
+.desk-inner {
+  position: relative;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 88px 24px 120px;
+}
+
+@keyframes study-arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Real objects ---------- */
+.obj {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45)) drop-shadow(0 12px 18px rgba(0, 0, 0, 0.35));
+}
+.obj-stamp {
+  top: -26px;
+  right: -34px;
+  width: 74px;
+  transform: rotate(8deg);
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35)) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.25));
+}
+
+/* ---------- Paper: handled sheets from scripts/make_paper.py, shadowed by their own outline ---------- */
+.sheet {
+  position: relative;
+  display: block;
+  background: var(--sheet, url("/essays/sheet-1.webp")) center / 100% 100% no-repeat;
+  color: var(--ink);
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.4)) drop-shadow(0 9px 12px rgba(0, 0, 0, 0.42));
+}
+/* typed text sits in the paper: multiplied into it, with an uneven ribbon */
+.card h1,
+.card p,
+.manuscript h2,
+.typed-meta,
+.typed-by,
+.reading h1 {
+  mix-blend-mode: multiply;
+  filter: url(#ink-typed);
+}
+
+/* the index card that says what this desk is */
+.card {
+  position: relative;
+  max-width: 420px;
+  padding: 26px 30px 24px;
+  transform: rotate(-1.2deg);
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.4)) drop-shadow(0 8px 10px rgba(0, 0, 0, 0.4));
+  /* the faint red rule of an index card, on a handled card */
+  background-image:
+    linear-gradient(transparent 62px, rgba(190, 60, 50, 0.4) 62px, rgba(190, 60, 50, 0.4) 63px, transparent 63px),
+    url("/essays/card.webp");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+.card h1 {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.card p {
+  margin-top: 24px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #3a352e;
+}
+
+/* ---------- The manuscripts ---------- */
+.pile {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 48px 36px;
+  margin-top: 72px;
+  padding: 0;
+}
+.pile li {
+  transform: rotate(var(--tilt, 0deg));
+}
+.manuscript {
+  aspect-ratio: 1 / 1.414; /* A4 */
+  padding: 30% 12% 12%;
+  text-decoration: none;
+  text-align: center;
+  transition:
+    transform 0.25s ease-out,
+    filter 0.25s ease-out;
+}
+.manuscript:hover,
+.manuscript:focus-visible {
+  transform: translateY(-5px);
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)) drop-shadow(0 18px 20px rgba(0, 0, 0, 0.45));
+}
+.manuscript:focus-visible {
+  outline: 2px solid #eadbc2;
+  outline-offset: 4px;
+}
+.manuscript h2 {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.typed-meta {
+  margin-top: 18px;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  color: #5b544a;
+}
+.typed-by {
+  margin-top: 6px;
+  font-size: 12px;
+  font-style: italic;
+  color: #5b544a;
+}
+
+/* a rubber stamp for the theme, in real stamp-pad colours */
+.ink-stamp {
+  position: absolute;
+  top: 8%;
+  right: 8%;
+  padding: 3px 8px 2px;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transform: rotate(-7deg);
+  opacity: 0.85;
+  mix-blend-mode: multiply;
+  filter: url(#ink-stamp);
+}
+.ink-freedom {
+  color: #b3261e;
+}
+.ink-merit {
+  color: #1f4a8a;
+}
+.ink-mobility {
+  color: #5b3a8c;
+}
+.ink-institutions {
+  color: #2b2a28;
+}
+
+.pencil-note {
+  position: absolute;
+  left: 10%;
+  bottom: 7%;
+  font-family: var(--font-pencil), "Segoe Print", cursive;
+  font-size: 27px;
+  line-height: 1;
+  color: var(--graphite);
+  transform: rotate(-4deg);
+  opacity: 0.85;
+}
+
+/* ---------- Reading: one sheet picked up off the desk ---------- */
+.desk-reading {
+  padding: 56px 16px 120px;
+}
+.to-desk {
+  display: block;
+  max-width: 740px;
+  margin: 0 auto 24px;
+  font-size: 14px;
+  color: #eadbc2;
+  opacity: 0.75;
+  text-decoration: none;
+  position: relative;
+  z-index: 6;
+}
+.to-desk:hover,
+.to-desk:focus-visible {
+  opacity: 1;
+}
+.reading {
+  --sheet: url("/essays/reading.webp");
+  max-width: 740px;
+  margin: 0 auto;
+  padding: 88px clamp(24px, 9vw, 92px) 96px;
+}
+.reading .ink-stamp {
+  top: 36px;
+  right: 36px;
+}
+.reading h1 {
+  font-size: clamp(26px, 4vw, 34px);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.reading .typed-meta {
+  margin-top: 16px;
+}
+.reading-body {
+  margin-top: 44px;
+  font-family: var(--font-reading), Georgia, serif;
+  font-size: 20px;
+  line-height: 1.65;
+}
+.reading-body p + p {
+  margin-top: 1em;
+}
+
+/* ---------- Phones: two manuscripts to a row, everything scaled to the hand ---------- */
+@media (max-width: 640px) {
+  .study {
+    background-size: 900px;
+  }
+  .desk-inner {
+    padding: 72px 16px 80px;
+  }
+  .obj-stamp {
+    width: 50px;
+    top: -18px;
+    right: -8px;
+  }
+  .card {
+    max-width: none;
+    margin-right: 40px;
+    padding: 20px 20px 18px;
+    background-image:
+      linear-gradient(transparent 50px, rgba(190, 60, 50, 0.4) 50px, rgba(190, 60, 50, 0.4) 51px, transparent 51px),
+      url("/essays/card.webp");
+  }
+  .card h1 {
+    font-size: 26px;
+  }
+  .card p {
+    margin-top: 20px;
+    font-size: 13.5px;
+  }
+  .pile {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 16px;
+    margin-top: 40px;
+  }
+  .manuscript {
+    padding: 34% 9% 9%;
+  }
+  .manuscript h2 {
+    font-size: 13.5px;
+    line-height: 1.3;
+    overflow-wrap: break-word;
+  }
+  .typed-meta {
+    margin-top: 10px;
+    font-size: 9px;
+    letter-spacing: 0.05em;
+  }
+  .typed-by {
+    font-size: 10px;
+  }
+  .ink-stamp {
+    padding: 2px 5px 1px;
+    border-width: 1.5px;
+    font-size: 8px;
+    letter-spacing: 0.12em;
+    filter: url(#ink-typed); /* patchy stamp ink eats letters this small */
+  }
+  .pencil-note {
+    font-size: 19px;
+  }
+  .desk-reading {
+    padding: 32px 10px 80px;
+  }
+  .to-desk {
+    margin-left: 6px;
+  }
+  .reading {
+    padding: 64px 22px 56px;
+  }
+  .reading .ink-stamp {
+    top: 20px;
+    right: 18px;
+    font-size: 10px;
+  }
+  .reading-body {
+    margin-top: 32px;
+    font-size: 18px;
+    line-height: 1.6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .manuscript {
+    transition: none;
+  }
+  .manuscript:hover {
+    transform: none;
+  }
+}

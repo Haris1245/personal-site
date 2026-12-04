@@ -1,0 +1,563 @@
+/* ---------- A real cinema wall, walked sideways ---------- */
+.cinema {
+  position: fixed;
+  inset: 0;
+  background: #000; /* you arrive out of the black the hall's door fades into */
+  color: #111;
+  font-family: var(--font-type), "Courier New", monospace;
+}
+/* while you're up close to a poster, its own ← takes over */
+.cinema:has(.camera:not([data-phase="wall"])) .hall-back {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.corridor {
+  height: 100%;
+  overflow: hidden; /* the walker in Corridor.tsx moves the wall, not native scrolling */
+  touch-action: none;
+  overscroll-behavior: none;
+  /* arriving through the door: the wall comes up out of the dark and the camera settles */
+  animation: corridor-arrive 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes corridor-arrive {
+  from {
+    transform: scale(1.07);
+    filter: brightness(0);
+  }
+  35% {
+    filter: brightness(0.45);
+  }
+}
+/* the whole wall; the camera moves and scales this */
+.track {
+  background: #c7c5c1; /* the wall's own colour, behind any hairline gaps between pieces */
+  height: 100%;
+  transform-origin: 0 0;
+  transition: transform 1.1s cubic-bezier(0.45, 0, 0.2, 1);
+}
+.camera[data-phase="walking"] .track,
+.camera[data-phase="back"] .track {
+  will-change: transform;
+}
+
+/* the wall itself, slid sideways by the walker */
+.rail {
+  position: relative;
+  display: flex;
+  height: 100%;
+  width: max-content;
+  will-change: transform;
+}
+
+/* one piece of the cut-up wall photo: a bay with a frame, or blank wall */
+.wall-piece {
+  position: relative;
+  flex: 0 0 auto;
+  height: 100%;
+  container-type: size;
+}
+/* closed up, a gap shows only the middle of its image (cover crops to the centre at natural scale) */
+.wall-gap {
+  transition: width 1.1s cubic-bezier(0.45, 0, 0.2, 1);
+}
+.wall-photo {
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+
+.wall-foot {
+  position: absolute;
+  /* overlaps the piece a little: when the wall is scaled, the join can land between pixels */
+  top: calc(100% - 4px);
+  left: 0;
+  width: 100%;
+  height: 75%;
+  pointer-events: none;
+}
+/* hover brightening would stick on touch screens while you're up close */
+.camera:not([data-phase="wall"]) .poster-art {
+  filter: none;
+}
+
+/* the poster window inside a bay's frame (placed in px of the source photo, see wall.ts) */
+.slot {
+  position: absolute;
+}
+
+/* ---------- A poster behind glass ---------- */
+.poster {
+  all: unset;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: pointer;
+}
+.poster:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 0.9cqh;
+}
+.poster-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+  container-type: inline-size;
+}
+.poster-art img {
+  object-fit: cover;
+}
+
+/* ---------- Texture streaming, like the doors ---------- */
+/* first a blocky low-res texture... */
+.poster-lo {
+  image-rendering: pixelated;
+  filter: saturate(0.85) contrast(0.95);
+}
+/* ...then the sharp poster pops in over it with a short glitch */
+.poster-hi {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.look-sun .poster-hi,
+.look-frame .poster-hi,
+.look-stack .poster-hi,
+.look-band .poster-hi,
+.look-letter .poster-hi {
+  /* designed posters have no low-res texture, so they start as a smeared version of themselves */
+  opacity: 1;
+  filter: blur(7px) saturate(0.7);
+}
+.is-streamed .poster-hi {
+  opacity: 1;
+  filter: none;
+  animation: texture-pop 0.5s steps(1, end) both;
+}
+/* walking up to it: the full-resolution texture streams in once more */
+.poster-hd {
+  opacity: 0;
+}
+.is-hd .poster-hd {
+  opacity: 1;
+  animation: texture-pop 0.45s steps(1, end) both;
+}
+@keyframes texture-pop {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+    transform: translate(1.5%, -0.5%) scale(1.01);
+    filter: brightness(1.35) contrast(1.25);
+  }
+  26% {
+    opacity: 0.35;
+    transform: none;
+    filter: brightness(0.8);
+  }
+  40% {
+    opacity: 1;
+    transform: translate(-1%, 0);
+    filter: brightness(1.15) contrast(1.35) saturate(0.6);
+  }
+  58% {
+    transform: none;
+    filter: none;
+  }
+  76% {
+    filter: brightness(0.92) contrast(1.1);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+.poster-light {
+  /* the spotlight above each frame washing over the top of the poster */
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 45% at 50% -8%, rgba(255, 252, 240, 0.35), transparent 70%),
+    linear-gradient(to bottom, transparent 55%, rgba(0, 0, 0, 0.18));
+}
+.poster-glass {
+  /* a curved reflection on the glass, like the real frames have */
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(140% 22% at 70% 30%, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.08) 45%, transparent 60%),
+    linear-gradient(115deg, rgba(255, 255, 255, 0.1) 0%, transparent 35%);
+  mix-blend-mode: screen;
+}
+
+/* ---------- Poster typography ---------- */
+.p-above {
+  position: absolute;
+  top: 5cqw;
+  left: 6cqw;
+  right: 6cqw;
+  margin: 0;
+  text-align: center;
+  font-size: 3.6cqw;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.p-title {
+  margin: 0;
+  position: absolute;
+  text-wrap: balance;
+}
+.p-billing {
+  position: absolute;
+  left: 7cqw;
+  right: 7cqw;
+  bottom: 4.5cqw;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6cqw;
+  text-align: center;
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-size: 2.6cqw;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.p-billing b {
+  font-weight: 400;
+  font-size: 4cqw;
+  letter-spacing: 0.25em;
+}
+
+.p-sun {
+  position: absolute;
+  top: 18cqw;
+  left: 50%;
+  width: 62cqw;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: var(--ac);
+}
+.look-sun .p-title {
+  left: 7cqw;
+  right: 7cqw;
+  bottom: 27cqw;
+  text-align: center;
+  font-family: var(--font-serif), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 15cqw;
+  line-height: 0.95;
+}
+
+.look-frame .poster-art::before {
+  content: "";
+  position: absolute;
+  inset: 12cqw 6cqw 24cqw;
+  border: 0.8cqw solid var(--ac);
+}
+.look-frame .p-title {
+  left: 12cqw;
+  right: 12cqw;
+  top: 47%;
+  transform: translateY(-50%);
+  text-align: center;
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 400;
+  font-size: 16cqw;
+  line-height: 0.95;
+}
+
+.look-stack .p-title {
+  left: 6cqw;
+  right: 6cqw;
+  top: 13cqw;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-weight: 400;
+  font-size: var(--fit);
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+.look-stack .p-title span:nth-child(even) {
+  color: var(--ac);
+}
+
+.p-bands {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 1fr 1fr 1fr;
+}
+.p-bands i:nth-child(1) {
+  background: var(--bg);
+}
+.p-bands i:nth-child(2) {
+  background: var(--ac);
+}
+.p-bands i:nth-child(3) {
+  background: var(--fg);
+}
+.look-band .p-title {
+  top: 13cqw;
+  left: 7cqw;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-weight: 400;
+  font-size: 13cqw;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--fg);
+  mix-blend-mode: difference;
+  max-height: 110cqw;
+}
+.look-band .p-above,
+.look-band .p-billing {
+  z-index: 1;
+}
+.look-band .p-billing {
+  color: var(--bg);
+}
+
+.p-letter {
+  position: absolute;
+  right: -6cqw;
+  bottom: 14cqw;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 150cqw;
+  line-height: 0.75;
+  color: var(--ac);
+}
+.look-letter .p-title {
+  left: 7cqw;
+  right: 7cqw;
+  top: 14cqw;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-weight: 700;
+  font-size: 9cqw;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Hover: the poster catches a little more of its spotlight ---------- */
+.poster-art,
+.poster-light {
+  transition: filter 0.4s ease, opacity 0.4s ease;
+}
+.poster:hover .poster-art,
+.poster:focus-visible .poster-art {
+  filter: brightness(1.07);
+}
+
+.tmdb-credit {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right, 0px));
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  margin: 0;
+  font-size: 10px;
+  color: #8a8986;
+  pointer-events: none;
+}
+
+/* ---------- Review: walk up to the poster, its wall label beside it ---------- */
+.camera {
+  position: fixed;
+  inset: 0;
+  background: #c7c5c1; /* wall colour, so nothing light shows between or below the pieces */
+}
+/* the edges of the room fall into shadow as you get close */
+.camera-catch {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  cursor: zoom-out;
+  background: radial-gradient(ellipse 75% 80% at 50% 50%, transparent 55%, rgba(18, 16, 14, 0.38));
+  opacity: 0;
+  transition: opacity 1.1s ease;
+  /* depth of field: the wall around the poster and its text goes soft, like the other doors in the hall */
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  --focus: radial-gradient(ellipse var(--fw, 40vw) var(--fh, 40vh) at var(--fx, 50%) var(--fy, 50%), transparent 72%, #000 100%);
+  -webkit-mask-image: var(--focus);
+  mask-image: var(--focus);
+}
+.camera-catch[data-phase="walking"],
+.camera-catch[data-phase="there"] {
+  opacity: 1;
+}
+
+/* the review, printed on the wall: dark ink multiplied into the photo so it takes the wall's light and grain */
+.wall-text {
+  --ink: #2b2925;
+  position: fixed;
+  z-index: 20;
+  margin: 0;
+  color: var(--ink);
+  mix-blend-mode: multiply;
+  overflow-y: auto;
+  max-height: calc(100dvh - 48px);
+  scrollbar-width: none;
+  /* all of it arrives together, just after the camera stops */
+  animation: ink-in 0.5s ease-out 0.1s both;
+}
+.wall-text.is-leaving,
+.wall-lamp.is-leaving {
+  animation: ink-out 0.35s ease-in forwards;
+}
+.wall-text h2 {
+  margin: 0;
+  font-family: var(--font-type), "Courier New", monospace;
+  font-weight: 700;
+  font-size: clamp(28px, 2.7vw, 40px);
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.wall-text-meta {
+  margin: 10px 0 0;
+  font-family: var(--font-type), "Courier New", monospace;
+  font-size: 15px;
+}
+.wall-text-score {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+  font-family: var(--font-type), "Courier New", monospace;
+  font-size: 14px;
+  text-transform: uppercase;
+}
+.stars {
+  display: flex;
+  gap: 3px;
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1;
+}
+.stars i {
+  font-style: normal;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--ink);
+}
+.stars i.on {
+  color: var(--ink);
+}
+.stars i.half {
+  /* left half filled */
+  background: linear-gradient(90deg, var(--ink) 50%, transparent 50%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.wall-text-review {
+  margin: 0;
+  max-width: 36ch;
+  font-family: var(--font-reading), Georgia, serif;
+  font-size: clamp(18px, 1.5vw, 21px);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.wall-text-review.is-empty {
+  font-style: italic;
+  opacity: 0.7;
+}
+.wall-text-foot {
+  margin: 18px 0 0;
+  font-family: var(--font-type), "Courier New", monospace;
+  font-size: 13px;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.wall-text-back {
+  all: unset;
+  display: block;
+  width: fit-content;
+  margin: 0 0 14px -4px;
+  padding: 4px;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.wall-text-back:hover,
+.wall-text-back:focus-visible {
+  opacity: 1;
+  transform: translateX(-3px);
+}
+.wall-text-back:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* the patch of wall the text is printed on warms up as it arrives */
+.wall-lamp {
+  position: fixed;
+  z-index: 19;
+  pointer-events: none;
+  background: radial-gradient(50% 50% at 50% 45%, rgba(255, 248, 230, 0.55), transparent 72%);
+  mix-blend-mode: soft-light;
+  animation: lamp-up 0.6s ease-out both;
+}
+
+@keyframes lamp-up {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ink-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ink-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .wall-text {
+    max-height: none;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+  .wall-text h2 {
+    font-size: 32px;
+  }
+  .wall-text-review {
+    font-size: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poster-art,
+  .poster-light {
+    transition: none;
+  }
+  .track,
+  .wall-gap,
+  .camera-catch {
+    transition: none;
+  }
+  .corridor,
+  .is-streamed .poster-hi,
+  .is-hd .poster-hd {
+    animation: none;
+  }
+  .wall-text,
+  .wall-lamp {
+    animation: none;
+  }
+}

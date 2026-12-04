@@ -1,0 +1,476 @@
+/* ---------- The hall: three doors on a plain white wall ---------- */
+.dh {
+  --dw: clamp(84px, 16vw, 220px);
+  --dh: calc(var(--dw) * 2.26);
+  --gap: clamp(22px, 7vw, 120px);
+  --ink: #111111;
+  --muted: #8a8a8a;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #ffffff;
+  color: var(--ink);
+  font-family: var(--font-type), "Courier New", monospace;
+  color-scheme: light;
+}
+
+
+/* ---------- Camera ---------- */
+.dh-stage {
+  position: absolute;
+  inset: 0;
+  /* flex, not grid: a row wider than the screen (phones) must still be centred, overflowing both sides */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dh-scene {
+  flex: none;
+  display: flex;
+  gap: var(--gap);
+  --shift: 0px; /* phones: slide along the hall to the door in front of you */
+  transform: scale(var(--cs, 1)) translate(calc(var(--cx, 0px) + var(--shift)), var(--cy, 0px));
+  transition: transform 1.2s cubic-bezier(0.65, 0, 0.25, 1);
+}
+.dh[data-phase="enter"] .dh-scene,
+.dh[data-phase="black"] .dh-scene {
+  transition: transform 1s cubic-bezier(0.55, 0, 0.9, 0.4);
+}
+
+/* ---------- A door ---------- */
+.dh-door {
+  all: unset;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: var(--dw);
+  font-size: calc(var(--dw) / 11);
+  cursor: pointer;
+  transition: opacity 0.8s ease, filter 0.8s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.dh-door:focus-visible .dh-frame {
+  outline: 2px solid var(--ink);
+  outline-offset: 1.3em;
+}
+.dh:not([data-phase="idle"]) .dh-door:not(.is-active) {
+  opacity: 0.12;
+  filter: blur(3px);
+}
+.dh-door.is-active {
+  z-index: 2;
+}
+
+.dh-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: var(--dh);
+  perspective: 1000px;
+  /* just a dark shadow on the white wall */
+  box-shadow:
+    0 1.4em 3em rgba(0, 0, 0, 0.35),
+    0 0.3em 0.9em rgba(0, 0, 0, 0.25);
+}
+.dh-inside {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 60%, #101010 0%, #000 75%);
+}
+.dh-leaf {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-origin: left center; /* hinges on the left, knob on the right */
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.dh-leaf::after {
+  /* door thickness, visible as it swings out */
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0.75em;
+  height: 100%;
+  background: linear-gradient(90deg, #7a4d27, #a46d3e);
+  transform-origin: right center;
+  transform: rotateY(90deg);
+}
+.dh-face {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  backface-visibility: hidden;
+  background: #000;
+}
+.dh-photo {
+  object-fit: cover;
+}
+
+/* the inside of the door: same wood, a touch darker, mirrored by the flip */
+.dh-back {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  background: #000;
+  transform: rotateY(180deg);
+  backface-visibility: hidden;
+}
+.dh-back .dh-photo {
+  filter: brightness(0.72) saturate(0.9);
+}
+
+/* ---------- 2000s game-asset glitch: texture pop-in, tearing, jitter ---------- */
+.dh-lo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  opacity: 0;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+}
+.dh-lo--1 {
+  background-image: url("/doors/door-lo1.png");
+}
+.dh-lo--2 {
+  background-image: url("/doors/door-lo2.png");
+}
+.dh-back .dh-lo {
+  filter: brightness(0.72);
+}
+.dh-tear {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  opacity: 0;
+  background: url("/doors/door.jpg") center / 100% 100%;
+}
+
+/* clicked: the front texture drops to low-res and streams back in, glitching */
+.dh[data-phase="focus"] .is-active .dh-face {
+  animation: dh-jitter 0.7s steps(1) both;
+}
+.dh[data-phase="focus"] .is-active .dh-face .dh-lo--1 {
+  animation: dh-lo1 0.7s steps(1) both;
+}
+.dh[data-phase="focus"] .is-active .dh-face .dh-lo--2 {
+  animation: dh-lo2 0.7s steps(1) both;
+}
+.dh[data-phase="focus"] .is-active .dh-tear {
+  animation: dh-tear 0.7s steps(1) both;
+}
+/* as the door flips, the inside face pops in the same way */
+.dh[data-phase="open"] .is-active .dh-back {
+  animation: dh-jitter 0.6s steps(1) 0.75s both;
+}
+.dh[data-phase="open"] .is-active .dh-back .dh-lo--1 {
+  animation: dh-lo1 0.6s steps(1) 0.75s both;
+}
+.dh[data-phase="open"] .is-active .dh-back .dh-lo--2 {
+  animation: dh-lo2 0.6s steps(1) 0.75s both;
+}
+
+/* hover / focus: the door eases toward you */
+.dh[data-phase="idle"] .dh-door:hover .dh-leaf,
+.dh[data-phase="idle"] .dh-door:focus-visible .dh-leaf {
+  transform: rotateY(-12deg);
+}
+
+
+/* ---------- The opening sequence ---------- */
+.dh[data-phase="open"] .is-active .dh-leaf,
+.dh[data-phase="enter"] .is-active .dh-leaf,
+.dh[data-phase="black"] .is-active .dh-leaf {
+  animation: dh-swing 1.4s cubic-bezier(0.45, 0, 0.15, 1) forwards;
+}
+.dh-blackout {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+.dh[data-phase="black"] .dh-blackout {
+  opacity: 1;
+}
+
+/* ---------- Coming back out of a room: the opening sequence in reverse ---------- */
+/* arrive: black, the camera already deep inside the doorway, the door standing open */
+.dh[data-phase="arrive"] .dh-blackout {
+  opacity: 1;
+  transition: none;
+}
+.dh[data-phase="arrive"] .dh-scene {
+  transition: none;
+}
+.dh[data-phase="arrive"] .is-active .dh-leaf,
+.dh[data-phase="pull"] .is-active .dh-leaf {
+  transform: rotateY(-112deg);
+  transition: none;
+}
+/* pull: the lights come up as the camera backs out of the doorway */
+.dh[data-phase="pull"] .dh-blackout {
+  transition: opacity 0.8s ease-out;
+}
+.dh[data-phase="pull"] .dh-scene {
+  transition: transform 1.15s cubic-bezier(0.15, 0.6, 0.3, 1);
+}
+/* shut: the door swings closed behind you and the camera settles back into the hall */
+.dh[data-phase="shut"] .is-active .dh-leaf {
+  animation: dh-shut 0.95s cubic-bezier(0.55, 0, 0.35, 1) forwards;
+}
+.dh[data-phase="shut"] .is-active .dh-face {
+  animation: dh-jitter 0.5s steps(1) 0.55s both;
+}
+.dh[data-phase="shut"] .is-active .dh-face .dh-lo--1 {
+  animation: dh-lo1 0.5s steps(1) 0.55s both;
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes dh-swing {
+  0% {
+    transform: rotateY(0deg);
+  }
+  14% {
+    transform: rotateY(-5deg);
+  }
+  24% {
+    transform: rotateY(-4deg);
+  }
+  100% {
+    transform: rotateY(-112deg);
+  }
+}
+@keyframes dh-write {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes dh-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes dh-shut {
+  0% {
+    transform: rotateY(-112deg);
+  }
+  82% {
+    transform: rotateY(2deg);
+  }
+  90% {
+    transform: rotateY(-1.5deg);
+  }
+  100% {
+    transform: rotateY(0deg);
+  }
+}
+@keyframes dh-lo1 {
+  0% { opacity: 1; }
+  18% { opacity: 0; }
+  24% { opacity: 1; }
+  40%, 100% { opacity: 0; }
+}
+@keyframes dh-lo2 {
+  0%, 38% { opacity: 0; }
+  40% { opacity: 1; }
+  58% { opacity: 0; }
+  63% { opacity: 1; }
+  78%, 100% { opacity: 0; }
+}
+@keyframes dh-jitter {
+  0% { transform: none; filter: none; }
+  10% { transform: translate(2px, -1px) scale(1.01); filter: brightness(1.35) contrast(1.25); }
+  20% { transform: translate(-1px, 1px); filter: brightness(0.75); }
+  34% { transform: translate(-3px, 0) scale(0.99); filter: brightness(1.2) contrast(1.4) saturate(0.6); }
+  48% { transform: none; filter: none; }
+  68% { transform: translate(1px, 0); filter: brightness(0.85) contrast(1.15); }
+  82%, 100% { transform: none; filter: none; }
+}
+@keyframes dh-tear {
+  0%, 8% { opacity: 0; }
+  12% { opacity: 1; clip-path: inset(28% 0 58% 0); transform: translateX(9%); }
+  20% { opacity: 1; clip-path: inset(61% 0 27% 0); transform: translateX(-7%); }
+  28% { opacity: 0; }
+  52% { opacity: 1; clip-path: inset(9% 0 82% 0); transform: translateX(6%); }
+  58% { opacity: 1; clip-path: inset(44% 0 49% 0); transform: translateX(-12%); }
+  64%, 100% { opacity: 0; }
+}
+
+/* ---------- Phones: one door at a time, swipe along the hall ---------- */
+.dh-note,
+.dh-pager {
+  display: none;
+}
+@media (max-width: 720px) {
+  .dh {
+    /* a big door, limited by height so the whole thing fits; neighbours just peek in at the edges */
+    --dw: min(58vw, 27dvh);
+    --gap: 13vw;
+  }
+  .dh-scene {
+    /* the middle door is centred by layout; door 0 or 2 is one door + gap away */
+    --shift: calc((1 - var(--idx, 1)) * (var(--dw) + var(--gap)));
+  }
+  .dh[data-phase="idle"] .dh-scene {
+    transition-duration: 0.6s;
+  }
+  .dh[data-phase="idle"] .dh-door:not(.is-current) {
+    opacity: 0.55;
+  }
+  /* the pencil note: a scribbled word and an arrow on the wall, drawn in when you reach that door */
+  .dh-note {
+    position: absolute;
+    top: calc(var(--dh) + 0.6em);
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    color: #57534d;
+    opacity: 0.6;
+    pointer-events: none;
+    filter: url("#dh-pencil-grain");
+  }
+  .dh-note svg {
+    width: 64px;
+    height: 48px;
+    overflow: visible;
+  }
+  /* each note is scribbled a little differently: below-left pointing up-right, or mirrored */
+  .dh-note--0,
+  .dh-note--2 {
+    right: 62%;
+    flex-direction: row;
+    transform: rotate(-4deg);
+  }
+  .dh-note--1 {
+    left: 62%;
+    flex-direction: row-reverse;
+    transform: rotate(3deg);
+  }
+  .dh-note--1 svg {
+    transform: scaleX(-1);
+  }
+  .dh-note--2 {
+    transform: rotate(-7deg) translateY(4px);
+  }
+  .dh-note-word {
+    font-family: var(--font-pencil), "Segoe Print", cursive;
+    font-size: 34px;
+    line-height: 1;
+    white-space: nowrap;
+    clip-path: inset(0 100% 0 0);
+  }
+  .dh-pencil {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  .dh-pencil--head {
+    stroke-width: 2;
+  }
+  /* written left to right, then the arrow is drawn */
+  .dh[data-phase="idle"] .dh-door.is-current .dh-note-word {
+    animation: dh-write 0.7s steps(12, end) 0.25s forwards;
+  }
+  .dh[data-phase="idle"] .dh-door.is-current .dh-pencil {
+    animation: dh-draw 0.55s ease-in-out 0.9s forwards;
+  }
+  .dh[data-phase="idle"] .dh-door.is-current .dh-pencil--head {
+    animation: dh-draw 0.25s ease-out 1.45s forwards;
+  }
+  .dh:not([data-phase="idle"]) .dh-note {
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .dh-pager {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    transition: opacity 0.4s;
+  }
+  .dh:not([data-phase="idle"]) .dh-pager {
+    opacity: 0;
+  }
+  .dh-dots {
+    display: flex;
+    gap: 8px;
+  }
+  .dh-dots i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    border: 1px solid var(--ink);
+    transition: background 0.3s;
+  }
+  .dh-dots i.on {
+    background: var(--ink);
+  }
+  .dh-hint {
+    transition: opacity 0.5s;
+  }
+  .dh-hint.is-gone {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dh-note-word {
+    clip-path: none !important;
+    animation: none !important;
+  }
+  .dh-pencil {
+    stroke-dashoffset: 0 !important;
+    animation: none !important;
+  }
+  .dh-face,
+  .dh-back,
+  .dh-lo,
+  .dh-tear {
+    animation: none !important;
+  }
+  .dh-leaf,
+  .dh-scene {
+    transition: none;
+  }
+}
+
+/* ---------- Arrival on a room: fades in out of the black ---------- */
+.arrival {
+  min-height: 100dvh;
+  background: #000;
+  color: #ececec;
+  animation: arrive 0.45s ease-out both;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arrival {
+    animation-duration: 0.3s;
+  }
+}
